@@ -30,6 +30,9 @@
         <label class="sr-only" for="query">Search the web</label>
         <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         <input id="query" name="q" type="search" maxlength="200" placeholder="Ask away, explore anything..." autocomplete="off" required>
+        <button type="button" class="panda-button" id="panda-button" aria-label="Ask the panda for a summary" title="Ask the panda">
+          <img src="/panda-thinking.svg" alt="" width="32" height="30">
+        </button>
         <button type="submit">Search <span aria-hidden="true">↗</span></button>
       </form>
       <div class="suggestions" id="suggestions">
@@ -55,6 +58,14 @@
       <div class="results-layout">
         <div>
           <p id="message" class="message" role="status" aria-live="polite"></p>
+          <section class="panda-panel" id="panda-panel" hidden aria-live="polite">
+            <header>
+              <img src="/panda-thinking.svg" alt="" width="34" height="32">
+              <strong>Panda says <span id="panda-model" class="panda-model"></span></strong>
+              <button type="button" id="panda-close" aria-label="Close panda summary">×</button>
+            </header>
+            <p id="panda-answer"></p>
+          </section>
           <div id="results" class="results"></div>
         </div>
         <aside id="related" class="related" hidden>

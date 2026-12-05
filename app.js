@@ -7,9 +7,15 @@ const message = document.querySelector('#message');
 const related = document.querySelector('#related');
 const relatedList = document.querySelector('#related-list');
 const tabs = document.querySelectorAll('.tab');
+const pandaButton = document.querySelector('#panda-button');
+const pandaPanel = document.querySelector('#panda-panel');
+const pandaAnswer = document.querySelector('#panda-answer');
+const pandaModel = document.querySelector('#panda-model');
+const pandaClose = document.querySelector('#panda-close');
 let currentQuery = '';
 let currentType = 'web';
 let request;
+let pandaRequest;
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -92,9 +98,45 @@ async function loadResults(query, type) {
   }
 }
 
+async function askPanda() {
+  const query = (currentQuery || input.value).trim();
+  if (!query) {
+    input.focus();
+    return;
+  }
+  resultsSection.hidden = false;
+  welcome.hidden = true;
+  document.body.classList.add('has-results');
+  if (pandaRequest) pandaRequest.abort();
+  pandaRequest = new AbortController();
+  const signal = pandaRequest.signal;
+  pandaPanel.hidden = false;
+  pandaPanel.classList.add('thinking');
+  pandaModel.textContent = '';
+  pandaAnswer.textContent = 'The panda is munching bamboo and thinking…';
+  try {
+    const response = await fetch(`/api/panda?q=${encodeURIComponent(query)}`, { signal });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Panda could not think right now.');
+    if (signal.aborted) return;
+    pandaAnswer.textContent = data.summary;
+    pandaModel.textContent = data.model ? `· ${data.model}` : '';
+  } catch (error) {
+    if (signal.aborted) return;
+    pandaAnswer.textContent = error.message || 'Panda could not think right now. Please try again.';
+  } finally {
+    if (!signal.aborted) pandaPanel.classList.remove('thinking');
+  }
+}
+
 form.addEventListener('submit', event => {
   event.preventDefault();
   search(input.value);
+});
+pandaButton.addEventListener('click', askPanda);
+pandaClose.addEventListener('click', () => {
+  if (pandaRequest) pandaRequest.abort();
+  pandaPanel.hidden = true;
 });
 document.querySelectorAll('[data-query]').forEach(button => {
   button.addEventListener('click', () => search(button.dataset.query));
